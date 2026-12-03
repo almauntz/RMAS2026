@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import ba.untz.weatherapproom.data.AppDatabase
 import ba.untz.weatherapproom.data.City
+import ba.untz.weatherapproom.data.SettingsStore
 import ba.untz.weatherapproom.data.WeatherClient
 import ba.untz.weatherapproom.data.WeatherEntity
 import ba.untz.weatherapproom.data.WeatherResponse
@@ -14,6 +15,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.serialization.SerializationException
@@ -38,14 +40,22 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
 
     private val dao = AppDatabase.getInstance(application).weatherDao()
 
+    private val settings = SettingsStore(application)
     private val _uiState = MutableStateFlow(WeatherUiState(isRefreshing = true))
     val uiState: StateFlow<WeatherUiState> = _uiState.asStateFlow()
 
     private var observeJob: Job? = null
 
-    init { showCity(City.TUZLA) }
+    init {
+        viewModelScope.launch {
+            showCity(settings.city.first())
+        }
+    }
 
-    fun selectCity(city: City) { showCity(city) }
+    fun selectCity(city: City) {
+        viewModelScope.launch { settings.saveCity(city) }
+        showCity(city)
+    }
 
     private fun showCity(city: City) {
         _uiState.update {
