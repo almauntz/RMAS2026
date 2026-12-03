@@ -10,6 +10,7 @@ data class WeatherEntity(
     val temperature: Double,
     val windSpeed: Double,
     val weatherCode: Int,
+    val humidity: Int = 0,
     val fetchedAt: Long
 )
 
