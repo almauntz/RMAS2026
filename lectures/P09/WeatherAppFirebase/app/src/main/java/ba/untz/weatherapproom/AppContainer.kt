@@ -2,9 +2,11 @@ package ba.untz.weatherapproom
 
 import android.content.Context
 import ba.untz.weatherapproom.data.AppDatabase
+import ba.untz.weatherapproom.data.AuthRepository
 import ba.untz.weatherapproom.data.SettingsStore
 import ba.untz.weatherapproom.data.WeatherClient
 import ba.untz.weatherapproom.data.WeatherRepository
+import com.google.firebase.auth.FirebaseAuth
 
 class AppContainer(context: Context){
     private val database = AppDatabase.getInstance(context)
@@ -15,6 +17,7 @@ class AppContainer(context: Context){
         dao = database.weatherDao(),
         settings = settings
     )
+    val authRepository = AuthRepository(FirebaseAuth.getInstance())
 
 
 }
