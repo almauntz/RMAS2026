@@ -24,8 +24,10 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import ba.untz.weatherapproom.ui.AuthViewModel
 import ba.untz.weatherapproom.ui.LoginScreen
+import ba.untz.weatherapproom.ui.NotesSection
 import ba.untz.weatherapproom.ui.WeatherScreen
 import ba.untz.weatherapproom.ui.theme.WeatherAppRoomTheme
+import ba.untz.weatherapproom.ui.NotesViewModel
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -56,6 +58,15 @@ class MainActivity : ComponentActivity() {
                                 TextButton(onClick = authViewModel::signOut) { Text("Sign out") }
                             }
                             WeatherScreen(modifier = Modifier.weight(1f))
+                            val notesViewModel: NotesViewModel =
+                                viewModel(key = email, factory = NotesViewModel.Factory)
+                            val notesState by notesViewModel.uiState.collectAsState()
+                            NotesSection(
+                                state = notesState,
+                                onAdd = notesViewModel::addNote,
+                                onDelete = notesViewModel::deleteNote,
+                                modifier = Modifier.weight(1f)
+                            )
                         }
                     }
                 }
